@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — Omega AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #f4f8ff;
+  --bg2:     #eaf2ff;
+  --card:    #ffffff;
+  --sidebar: #f0f5ff;
+  --border:  #dbe7ff;
+  --border2: #edf3ff;
+  --text-1:  #1e293b;
+  --text-2:  #475569;
+  --text-3:  #64748b;
+  --text-4:  #94a3b8;
+  --accent:  #2563eb;
+  --accent-soft: #3b82f6;
+  --accent-bg: #e0edff;
+  --green:   #16a34a;
+  --green-bg:#eafaf1;
+  --red:     #dc2626;
+  --red-bg:  #fee2e2;
+  --orange:  #d97706;
+  --orange-bg:#fff7ed;
+}
+
+html, body { height:100%; font-family:'Geist', -apple-system, BlinkMacSystemFont, sans-serif; width:100%; }
+
+body {
+  background: linear-gradient(135deg, #A1C9FA 0%, #B2CFF2 50%, #A4C6F2 100%);
+  color:var(--text-1); display:flex; -webkit-font-smoothing:antialiased; font-size:13.5px; line-height:1.5; width:100%;
+}
+
+/* ── BACKGROUND ANIMATED BLOBS ── */
+.bg-blur {
+  position:fixed; inset:0; z-index:-1;
+  overflow:hidden;
+}
+.bg-blur::before,
+.bg-blur::after,
+.bg-blob-3 {
+  content:'';
+  position:absolute;
+  border-radius:50%;
+  filter:blur(80px);
+  opacity:0.6;
+  animation:blobFloat 12s ease-in-out infinite;
+}
+.bg-blur::before {
+  width:600px; height:600px;
+  background:radial-gradient(circle, #c7d9ff, transparent 70%);
+  top:-100px; left:-100px;
+  animation-delay:0s;
+}
+.bg-blur::after {
+  width:500px; height:500px;
+  background:radial-gradient(circle, #b4cfff, transparent 70%);
+  bottom:-50px; right:-50px;
+  animation-delay:-4s;
+}
+.bg-blob-3 {
+  width:400px; height:400px;
+  background:radial-gradient(circle, #dbe7ff, transparent 70%);
+  top:40%; left:50%;
+  transform:translate(-50%,-50%);
+  animation-delay:-8s;
+}
+
+@keyframes blobFloat {
+  0%,100% { transform:translate(0,0) scale(1); }
+  33%      { transform:translate(30px,-40px) scale(1.06); }
+  66%      { transform:translate(-20px,30px) scale(0.95); }
+}
+
+/* ── SHELL ── */
+.shell {
+  width:1200px; max-width:95%; height:800px; margin:auto;
+  background:rgba(255,255,255,0.45);
+  border:1px solid rgba(255,255,255,0.7);
+  border-radius:24px;
+  box-shadow:0 20px 60px rgba(80,130,220,0.18);
+  display:flex; overflow:hidden;
+  backdrop-filter:blur(34px);
+  animation:shellIn .6s cubic-bezier(.22,.61,.36,1) both;
+}
+
+@keyframes shellIn {
+  from { opacity:0; transform:translateY(24px) scale(.97); }
+  to   { opacity:1; transform:none; }
+}
+
+/* ── MAIN ── */
+.main { flex:1; display:flex; flex-direction:column; }
+
+/* ── PAGE HEADER ── */
+.page-head {
+  padding:30px 40px 0;
+  border-bottom:1px solid var(--border);
+  animation:slideDown .5s .1s cubic-bezier(.22,.61,.36,1) both;
+}
+
+@keyframes slideDown {
+  from { opacity:0; transform:translateY(-16px); }
+  to   { opacity:1; transform:none; }
+}
+
+.header-left { display:flex; align-items:center; gap:16px; }
+
+.back-btn {
+  width:40px; height:40px; border-radius:10px;
+  background:rgba(255,255,255,0.6); border:1px solid rgba(255,255,255,0.8);
+  color:#2c3e50; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; text-decoration:none;
+  transition:background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.back-btn:hover {
+  background:rgba(255,255,255,0.9);
+  transform:translateX(-3px);
+  box-shadow:0 4px 12px rgba(37,99,235,0.15);
+}
+
+.page-title { font-size:26px; font-weight:700; color:var(--text-1); letter-spacing:-.4px; margin-bottom:4px; }
+
+/* ── HORIZONTAL TABS ── */
+.htabs { display:flex; gap:10px; align-items:flex-end; overflow-x:auto; margin-top:12px; }
+.htabs::-webkit-scrollbar { display:none; }
+
+.ht {
+  padding:9px 8px 10px;
+  font-size:18px; font-weight:400;
+  color:var(--text-3); cursor:pointer; white-space:nowrap;
+  border-bottom:2px solid transparent;
+  transition:color .2s ease;
+  margin-bottom:-1px; position:relative;
+}
+.ht:hover { color:var(--text-1); }
+.ht.active { color:var(--text-1); font-weight:600; }
+
+/* animated underline with elastic overshoot */
+.ht::after {
+  content:''; position:absolute; left:16px; bottom:-2px;
+  width:0%; height:2px; background:var(--text-1);
+  transition:width .3s cubic-bezier(.34,1.56,.64,1);
+  border-radius:2px;
+}
+.ht:hover::after { width:calc(100% - 32px); opacity:0.4; }
+.ht.active::after { width:calc(100% - 32px); opacity:1; }
+
+/* ── CONTENT ── */
+.cc { padding:24px 46px; overflow-y:auto; }
+.cc::-webkit-scrollbar { width:4px; }
+.cc::-webkit-scrollbar-thumb { background:#ddd; border-radius:10px; }
+.cc::-webkit-scrollbar-thumb:hover { background:#bbb; }
+
+/* ── TAB PANE ANIMATION ── */
+@keyframes tabFade {
+  from { opacity:0; transform:translateY(14px) scale(.985); }
+  to   { opacity:1; transform:none; }
+}
+.tab-pane { animation:tabFade .32s cubic-bezier(.22,.61,.36,1); }
+.hidden { display:none !important; }
+
+/* ── SECTION STAGGER ── */
+.section {
+  margin-bottom:40px;
+  animation:sectionIn .4s cubic-bezier(.22,.61,.36,1) both;
+}
+.section:nth-child(1) { animation-delay:.04s; }
+.section:nth-child(2) { animation-delay:.1s; }
+.section:nth-child(3) { animation-delay:.16s; }
+.section:nth-child(4) { animation-delay:.22s; }
+.section:nth-child(5) { animation-delay:.28s; }
+
+@keyframes sectionIn {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:none; }
+}
+
+.section-head { margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border2); }
+.section-title { font-size:17px; font-weight:600; color:var(--text-1); margin-bottom:2px; }
+.section-sub   { font-size:15.5px; color:var(--text-3); }
+
+/* ── ALERTS ── */
+.alert {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; border-radius:8px;
+  font-size:17px; font-weight:500; margin-bottom:24px;
+  animation:alertPop .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes alertPop {
+  from { opacity:0; transform:translateY(-8px) scale(.97); }
+  to   { opacity:1; transform:none; }
+}
+.alert-s { background:var(--green-bg); border:1px solid #bbf7d0; color:var(--green); }
+.alert-e { background:var(--red-bg);   border:1px solid #fecaca; color:var(--red); }
+
+/* ── FORM GRID ── */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px 24px; }
+.form-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+.form-grid.cols-1 { grid-template-columns:1fr; }
+.form-full { grid-column:1/-1; }
+.pw-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+
+.fg { display:flex; flex-direction:column; gap:5px; }
+.fg label { font-size:16px; font-weight:500; color:var(--text-1); transition:color .2s; }
+.fg input, .fg select {
+  padding:12px 20px; border:1px solid var(--border); border-radius:7px;
+  font-family:'Geist', sans-serif; font-size:13px; color:var(--text-1);
+  background:var(--bg); outline:none;
+  transition:border-color .2s ease, box-shadow .2s ease, transform .15s ease, background .2s ease;
+  width:100%;
+}
+.fg input:focus, .fg select:focus {
+  border-color:#93b4f7;
+  box-shadow:0 0 0 4px rgba(37,99,235,0.1);
+  transform:translateY(-1px);
+  background:#fff;
+}
+.fg input:hover:not(:focus), .fg select:hover:not(:focus) {
+  border-color:#b0c8ff;
+}
+.fg input::placeholder { color:var(--text-4); }
+.fg select {
+  appearance:none; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center; padding-right:28px;
+}
+
+/* ── BUTTONS ── */
+.btn-prim {
+  padding:18px 26px; background:var(--accent); border:none; border-radius:7px;
+  font-family:'Geist', sans-serif; font-size:17px; font-weight:500;
+  color:#fff; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+  position:relative; overflow:hidden;
+  transition:background .2s ease, transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease;
+}
+.btn-prim::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.25), transparent 60%);
+  opacity:0; transition:opacity .3s ease;
+}
+.btn-prim:hover {
+  background:var(--accent-soft);
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(37,99,235,0.35);
+}
+.btn-prim:hover::after { opacity:1; }
+.btn-prim:active { transform:translateY(0) scale(.97); box-shadow:none; }
+
+.btn-sec {
+  padding:8px 18px; background:var(--bg); border:1px solid var(--border); border-radius:7px;
+  font-family:'Geist', sans-serif; font-size:17px; font-weight:400;
+  color:var(--text-2); cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+  transition:background .2s, border-color .2s, color .2s, transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+}
+.btn-sec:hover {
+  background:var(--bg2); border-color:#b8c8e8; color:var(--text-1);
+  transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+.btn-sec:active { transform:scale(.97); }
+
+.btn-ghost {
+  padding:6px 14px; background:transparent; border:1px solid var(--border); border-radius:7px;
+  font-family:'Geist', sans-serif; font-size:12px; font-weight:400;
+  color:var(--text-2); cursor:pointer;
+  transition:background .15s, color .15s, transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-ghost:hover { background:var(--bg2); color:var(--text-1); transform:translateY(-1px); }
+
+.btn-danger {
+  padding:8px 18px; background:var(--bg); border:1px solid #fecaca; border-radius:7px;
+  font-family:'Geist', sans-serif; font-size:13px; color:var(--red); cursor:pointer;
+  transition:background .15s, transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s;
+}
+.btn-danger:hover {
+  background:var(--red-bg); transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(220,38,38,0.15);
+}
+
+.form-actions { display:flex; gap:8px; margin-top:20px; padding-top:20px; border-top:1px solid var(--border2); }
+
+/* ── TOGGLE ROWS ── */
+.tgl-row {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  padding:16px 0; gap:32px;
+  transition:background .15s;
+  border-radius:8px;
+}
+.tgl-row:last-child { border-bottom:none; }
+.tgl-row-l { flex:1; }
+.tgl-row-l .tr-title { font-size:16px; font-weight:500; color:var(--text-1); margin-bottom:2px; }
+.tgl-row-l .tr-sub   { font-size:15px; color:var(--text-3); }
+
+/* TOGGLE with spring animation */
+.tgl {
+  position:relative; width:40px; height:22px;
+  flex-shrink:0; cursor:pointer; margin-top:1px;
+}
+.tgl-t {
+  position:absolute; inset:0; background:#d0d7e4; border-radius:22px;
+  transition:background .3s cubic-bezier(.34,1.56,.64,1);
+}
+.tgl-t::after {
+  content:''; position:absolute;
+  width:16px; height:16px; background:#fff;
+  border-radius:50%; top:3px; left:3px;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1), width .15s ease, box-shadow .2s;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+.tgl:hover .tgl-t::after { width:18px; }
+.tgl.on .tgl-t { background:var(--accent); }
+.tgl.on .tgl-t::after { transform:translateX(18px); box-shadow:0 2px 8px rgba(37,99,235,0.35); }
+.tgl.on:hover .tgl-t::after { transform:translateX(16px); width:18px; }
+
+/* ── PROFILE ROW ── */
+.profile-row { display:flex; align-items:center; gap:20px; margin-bottom:28px; }
+.profile-av-wrap { position:relative; flex-shrink:0; }
+.profile-av {
+  width:64px; height:64px; border-radius:50%;
+  background:#e8e8e8; border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:25px; font-weight:600; color:var(--text-2); overflow:hidden;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+}
+.profile-av:hover { transform:scale(1.07); box-shadow:0 8px 24px rgba(37,99,235,0.2); }
+.profile-av img { width:100%; height:100%; object-fit:cover; }
+.profile-name-big { font-size:16px; font-weight:600; color:var(--text-1); margin-bottom:2px; }
+.profile-role    { font-size:12px; color:var(--text-3); }
+
+/* ── PLAN CARDS ── */
+.plan-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:24px; }
+.plan-card {
+  border:1px solid var(--border); border-radius:10px; padding:18px 20px;
+  cursor:pointer; position:relative; overflow:hidden;
+  transition:border-color .2s ease, transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease;
+}
+.plan-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(37,99,235,0.04), transparent);
+  opacity:0; transition:opacity .2s;
+}
+.plan-card:hover { border-color:#b0c8f0; transform:translateY(-3px); box-shadow:0 10px 28px rgba(37,99,235,0.12); }
+.plan-card:hover::before { opacity:1; }
+.plan-card.active-plan { border-color:var(--text-1); border-width:1.5px; }
+.plan-card.active-plan::after { content:'Current'; position:absolute; top:14px; right:14px; font-size:10px; font-weight:600; color:var(--text-1); background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:2px 7px; }
+.plan-name  { font-size:14px; font-weight:600; color:var(--text-1); margin-bottom:6px; }
+.plan-price { font-size:22px; font-weight:700; color:var(--text-1); }
+.plan-price span { font-size:12px; font-weight:400; color:var(--text-3); }
+.plan-feat  { font-size:12px; color:var(--text-3); margin-top:8px; line-height:1.65; }
+
+/* ── STATS ── */
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:28px; }
+.stat-card { background:var(--bg); padding:18px 20px; transition:background .15s; }
+.stat-card:hover { background:var(--bg2); }
+.stat-label { font-size:11.5px; color:var(--text-3); margin-bottom:6px; }
+.stat-val   { font-size:22px; font-weight:700; color:var(--text-1); letter-spacing:-.3px; }
+.stat-sub   { font-size:11px; color:var(--text-3); margin-top:3px; }
+.stat-sub.up { color:var(--green); }
+
+/* ── BILLING TABLE ── */
+.billing-table { width:100%; border-collapse:collapse; }
+.billing-table th { text-align:left; font-size:11.5px; font-weight:500; color:var(--text-3); padding:8px 12px 10px; white-space:nowrap; }
+.billing-table th:first-child { padding-left:0; }
+.billing-table tbody tr { transition:background .15s, transform .15s; }
+.billing-table tbody tr:last-child { border-bottom:none; }
+.billing-table tbody tr:hover { background:var(--bg2); }
+.billing-table td { padding:12px 12px; font-size:13px; color:var(--text-1); vertical-align:middle; }
+.billing-table td:first-child { padding-left:0; }
+.billing-table .td-invoice { font-weight:500; }
+.billing-table .td-date { color:var(--text-3); font-size:12px; }
+.billing-table .td-amount { font-weight:500; }
+
+.status-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:6px; font-size:11.5px; font-weight:500; transition:transform .15s cubic-bezier(.34,1.56,.64,1); }
+.status-badge:hover { transform:scale(1.06); }
+.status-badge.paid { background:var(--green-bg); color:var(--green); }
+.status-badge.pending { background:var(--orange-bg); color:var(--orange); }
+.status-badge.cancelled { background:var(--red-bg); color:var(--red); }
+
+/* ── INTEGRATION ROWS ── */
+.int-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 10px; gap:16px; border-radius:8px; margin:0 -10px;
+  transition:background .15s ease, transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.int-row:hover { background:rgba(37,99,235,0.04); transform:translateX(4px); }
+.int-l { display:flex; align-items:center; gap:12px; }
+.int-logo {
+  width:32px; height:32px; border-radius:8px;
+  border:1px solid var(--border); background:var(--bg2);
+  display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+}
+.int-row:hover .int-logo { transform:scale(1.12) rotate(-4deg); box-shadow:0 4px 12px rgba(0,0,0,0.08); }
+.int-name { font-size:13.5px; font-weight:500; color:var(--text-1); }
+.int-desc { font-size:12px; color:var(--text-3); }
+.badge-connected { font-size:11px; font-weight:500; color:var(--green); background:var(--green-bg); border:1px solid #bbf7d0; border-radius:6px; padding:2px 8px; }
+.badge-disconnected { font-size:11px; font-weight:500; color:var(--text-3); background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:2px 8px; }
+
+/* ── MEMBER ROWS ── */
+.member-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 10px; gap:12px; border-radius:8px; margin:0 -10px;
+  transition:background .15s, transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.member-row:hover { background:rgba(37,99,235,0.04); transform:translateX(4px); }
+.member-av {
+  width:32px; height:32px; border-radius:50%;
+  background:#e8e8e8; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:600; color:var(--text-2);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+}
+.member-row:hover .member-av { transform:scale(1.15); }
+.member-name  { font-size:15px; font-weight:500; color:var(--text-1); }
+.member-email { font-size:15px; color:var(--text-3); }
+.member-role  { font-size:15px; color:var(--text-3); background:var(--bg2); border:1px solid var(--border); border-radius:6px; padding:2px 8px; }
+
+/* ── PAYMENT CARD BOX ── */
+.pay-card {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px; border:1px solid var(--border); border-radius:10px;
+  background:var(--bg);
+  transition:border-color .2s, box-shadow .2s, transform .15s cubic-bezier(.34,1.56,.64,1);
+}
+.pay-card:hover { border-color:#b0c8f0; box-shadow:0 6px 20px rgba(37,99,235,0.1); transform:translateY(-2px); }
+
+/* ── DIVIDER ── */
+.divider { border:none; border-top:1px solid var(--border2); margin:28px 0; }
+
+/* ── MODAL ── */
+.overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.25); backdrop-filter:blur(4px);
+  z-index:200; display:flex; align-items:center; justify-content:center;
+  animation:fadeIn .15s ease;
+}
+@keyframes fadeIn { from {opacity:0} to {opacity:1} }
+.modal {
+  background:#fff; border:1px solid var(--border); border-radius:14px; padding:26px;
+  width:420px; max-width:94vw; box-shadow:0 20px 60px rgba(0,0,0,0.12);
+  animation:modalPop .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalPop {
+  from { opacity:0; transform:scale(.92) translateY(16px); }
+  to   { opacity:1; transform:none; }
+}
+.modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.modal-title { font-size:15px; font-weight:600; color:var(--text-1); }
+.modal-x {
+  width:26px; height:26px; border-radius:6px; background:var(--bg2);
+  border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text-3); font-size:12px;
+  transition:background .13s, transform .2s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-x:hover { background:var(--border); color:var(--text-1); transform:rotate(90deg) scale(1.1); }
+.mf { margin-bottom:12px; }
+.mf label { display:block; font-size:11.5px; font-weight:500; color:var(--text-2); margin-bottom:5px; }
+.mf input {
+  width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:7px;
+  font-family:'Geist', sans-serif; font-size:13px; color:var(--text-1);
+  outline:none; background:var(--bg);
+  transition:border-color .15s, box-shadow .15s, transform .15s;
+}
+.mf input:focus { border-color:#93b4f7; box-shadow:0 0 0 4px rgba(37,99,235,0.1); transform:translateY(-1px); }
+.mf input::placeholder { color:var(--text-4); }
+.modal-foot { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; }
+
+/* ── RIPPLE EFFECT FOR BUTTONS ── */
+@keyframes ripple {
+  to { transform:scale(4); opacity:0; }
+}
+.ripple-container { position:relative; overflow:hidden; }
+.ripple {
+  position:absolute; border-radius:50%;
+  background:rgba(255,255,255,0.4);
+  width:20px; height:20px;
+  margin-top:-10px; margin-left:-10px;
+  animation:ripple .5s linear;
+  pointer-events:none;
+}
+
+/* ── SHIMMER ON SKELETON LOAD ── */
+@keyframes shimmer {
+  from { background-position:-200% 0; }
+  to   { background-position: 200% 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-blur"><div class="bg-blob-3"></div></div>
+
+<div class="shell">
+<!-- MAIN -->
+<div class="main">
+  <div class="page-head">
+    <div class="header-left">
+      <a href="/chatbot/" class="back-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div class="page-title">Settings</div>
+    </div>
+    <div class="htabs">
+      <div class="ht active" onclick="go(this,'general')">General</div>
+      <div class="ht" onclick="go(this,'profile')">Account</div>
+      <div class="ht" onclick="go(this,'security')">Security & Privacy</div>
+      <div class="ht" onclick="go(this,'notif')">Notifications</div>
+      <div class="ht" onclick="go(this,'team')">Team</div>
+      <div class="ht" onclick="go(this,'billing')">Billings</div>
+      <div class="ht" onclick="go(this,'plan')">Plan</div>
+      <div class="ht" onclick="go(this,'integrations')">Integrations</div>
+    </div>
+  </div>
+
+  <div class="cc">
+    <div id="al-s" class="alert alert-s hidden"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span id="al-s-msg"></span></div>
+    <div id="al-e" class="alert alert-e hidden"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span id="al-e-msg"></span></div>
+
+    <!-- GENERAL -->
+    <div id="tp-general" class="tab-pane">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Personal Information</div>
+          <div class="section-sub">Update your basic account details.</div>
+        </div>
+        <div class="form-grid">
+          <div class="fg"><label>First name</label><input type="text" value="Gsale"></div>
+          <div class="fg"><label>Last name</label><input type="text" placeholder="Last name"></div>
+          <div class="fg form-full"><label>Email</label><input type="email" value="gsale@example.com"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-prim" onclick="rippleBtn(this);toast('s','Changes saved.')">Save changes</button>
+          <button class="btn-sec">Cancel</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Appearance</div>
+          <div class="section-sub">Customize how Omega AI looks.</div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Dark Mode</div><div class="tr-sub">Switch between light and dark theme.</div></div>
+          <div class="tgl" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Compact Interface</div><div class="tr-sub">Reduce spacing for a denser interface.</div></div>
+          <div class="tgl" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Language & Region</div>
+          <div class="section-sub">Choose your preferred language and timezone.</div>
+        </div>
+        <div class="form-grid">
+          <div class="fg"><label>Language</label>
+            <select><option>English</option><option>Spanish</option><option>French</option><option>German</option></select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-prim" onclick="rippleBtn(this);toast('s','Preferences saved.')">Save preferences</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">AI Preferences</div>
+          <div class="section-sub">Control how the AI behaves.</div>
+        </div>
+        <div class="form-grid">
+          <div class="fg"><label>Default AI Model</label>
+            <select><option>Omega GPT-4</option><option>Omega GPT-3.5</option><option>Fast AI Model</option></select>
+          </div>
+          <div class="fg"><label>Response Style</label>
+            <select><option>Balanced</option><option>Creative</option><option>Precise</option></select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-prim" onclick="rippleBtn(this);toast('s','AI settings saved.')">Save AI settings</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Chat Settings</div>
+          <div class="section-sub">Manage how conversations work.</div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Press Enter to Send</div><div class="tr-sub">Send messages instantly using Enter key.</div></div>
+          <div class="tgl on" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Save Chat History</div><div class="tr-sub">Store conversations for later access.</div></div>
+          <div class="tgl on" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Show Timestamps</div><div class="tr-sub">Display time for each message.</div></div>
+          <div class="tgl" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE / ACCOUNT -->
+    <div id="tp-profile" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Profile</div>
+          <div class="section-sub">This is how others will see you.</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-av-wrap">
+            <div class="profile-av" id="big-av">A</div>
+          </div>
+          <div>
+            <div class="profile-name-big" id="profile-name-disp">Abisha</div>
+            <div class="profile-role">Member · Omega AI</div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn-sec" style="font-size:12px;padding:6px 13px;" onclick="document.getElementById('ph-file').click()">Change photo</button>
+              <button class="btn-ghost" onclick="delPhoto()">Remove</button>
+              <input type="file" id="ph-file" accept="image/*" style="display:none" onchange="loadPhoto(event)">
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="fg"><label>Name</label><input type="text" id="val-name" value="Abisha"></div>
+          <div class="fg"><label>Email</label><input type="email" value="abishaaloinfotech@gmail.com"></div>
+          <div class="fg form-full"><label>Bio</label><input type="text" placeholder="Tell us about yourself"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-prim" onclick="rippleBtn(this);saveProfile()">Save changes</button>
+          <button class="btn-sec">Cancel</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Account Actions</div>
+          <div class="section-sub">Manage your account access.</div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Log out of all devices</div><div class="tr-sub">Sign out from all active sessions.</div></div>
+          <button class="btn-sec" style="font-size:12px;padding:6px 14px;">Log out</button>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Delete Account</div><div class="tr-sub">Permanently delete your account and all data.</div></div>
+          <button class="btn-danger" style="font-size:12px;">Delete</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Subscription</div>
+          <div class="section-sub">Manage your Omega AI plan.</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-weight:600;font-size:15px;">Omega AI Pro</div>
+            <div style="font-size:16px;color:var(--text-3);">Your plan renews on Mar 31, 2026</div>
+          </div>
+          <button class="btn-sec" style="font-size:12px;padding:6px 14px;">Manage</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECURITY & PRIVACY -->
+    <div id="tp-security" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Password</div>
+          <div class="section-sub">Update your password to keep your account secure.</div>
+        </div>
+        <div class="pw-row">
+          <div class="fg"><label>Current password</label><input type="password" placeholder="••••••••"></div>
+          <div class="fg"><label>New password</label><input type="password" placeholder="••••••••"></div>
+          <div class="fg"><label>Confirm password</label><input type="password" placeholder="••••••••"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-prim" onclick="rippleBtn(this);toast('s','Password updated.')">Update password</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Two-Factor Authentication</div>
+          <div class="section-sub">Add an extra layer of security to your account.</div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Enable 2FA</div><div class="tr-sub">Require a verification code when signing in.</div></div>
+          <div class="tgl" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Active Sessions</div>
+          <div class="section-sub">Devices currently logged into your account.</div>
+        </div>
+        <div class="member-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="member-av">💻</div>
+            <div><div class="member-name">Chrome — Windows</div><div class="member-email">Kuzhithurai, Tamil Nadu, IN</div></div>
+          </div>
+          <span class="member-role">Current</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Data Controls</div>
+          <div class="section-sub">Manage your personal data.</div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Save Chat History</div><div class="tr-sub">Allow Omega AI to store your conversations.</div></div>
+          <div class="tgl on" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Download Your Data</div><div class="tr-sub">Request a copy of your account data.</div></div>
+          <button class="btn-sec" style="font-size:12px;" onclick="rippleBtn(this);toast('s','Data export started.')">Download</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="tp-notif" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Notification Preferences</div>
+          <div class="section-sub">Choose what you want to be notified about.</div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Enable Notifications</div><div class="tr-sub">Get updates about chats, responses, and activity.</div></div>
+          <div class="tgl on" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Save Chat History</div><div class="tr-sub">Store your conversations for future reference.</div></div>
+          <div class="tgl" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Weekly Email Digest</div><div class="tr-sub">A summary of your AI usage delivered weekly.</div></div>
+          <div class="tgl on" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Marketing Emails</div><div class="tr-sub">Product news, tips and special offers.</div></div>
+          <div class="tgl" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+        <div class="tgl-row">
+          <div class="tgl-row-l"><div class="tr-title">Security Alerts</div><div class="tr-sub">Be notified of new sign-ins and suspicious activity.</div></div>
+          <div class="tgl on" onclick="this.classList.toggle('on')"><div class="tgl-t"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div id="tp-team" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head" style="display:flex;align-items:center;justify-content:space-between;flex-direction:row;gap:0;">
+          <div>
+            <div class="section-title">Team Members</div>
+            <div class="section-sub">Manage who has access to your workspace.</div>
+          </div>
+          <button class="btn-prim" style="font-size:12px;padding:7px 14px;" onclick="rippleBtn(this)">+ Invite member</button>
+        </div>
+        <div class="member-row">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;">
+            <div class="member-av">G</div>
+            <div><div class="member-name">Gsale (you)</div><div class="member-email">gsale@example.com</div></div>
+          </div>
+          <span class="member-role">Admin</span>
+        </div>
+        <div class="member-row">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;">
+            <div class="member-av" style="background:#fde68a;">A</div>
+            <div><div class="member-name">Alex Johnson</div><div class="member-email">alex@example.com</div></div>
+          </div>
+          <span class="member-role">Member</span>
+        </div>
+        <div class="member-row">
+          <div style="display:flex;align-items:center;gap:10px;flex:1;">
+            <div class="member-av" style="background:#d1fae5;">S</div>
+            <div><div class="member-name">Sara Kim</div><div class="member-email">sara@example.com</div></div>
+          </div>
+          <span class="member-role">Viewer</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div id="tp-billing" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Payment Method</div>
+          <div class="section-sub">Manage your saved payment methods.</div>
+        </div>
+        <div class="pay-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="font-size:20px;">💳</div>
+            <div>
+              <div style="font-weight:600;font-size:14px;">Visa ending in 2538</div>
+              <div style="font-size:12px;color:var(--text-3);">Expires 02 / 2028</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sec" style="font-size:12px;">Update</button>
+            <button class="btn-danger" style="font-size:12px;">Remove</button>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn-sec" style="font-size:12px;padding:6px 14px;">+ Add Payment Method</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Billing Email</div>
+          <div class="section-sub">Invoices will be sent to this email.</div>
+        </div>
+        <div class="form-grid">
+          <div class="fg"><label>Email</label><input type="email" value="abishaaloinfotech@gmail.com"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-prim" onclick="rippleBtn(this);toast('s','Billing email saved.')">Save Email</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Billing History</div>
+          <div class="section-sub">Your previous payments.</div>
+        </div>
+        <table class="billing-table">
+          <thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="td-invoice">Pro Plan</td><td class="td-date">Jan 01, 2026</td><td class="td-amount">$20</td><td><span class="status-badge paid">Paid</span></td></tr>
+            <tr><td class="td-invoice">Pro Plan</td><td class="td-date">Dec 01, 2025</td><td class="td-amount">$20</td><td><span class="status-badge paid">Paid</span></td></tr>
+            <tr><td class="td-invoice">Pro Plan</td><td class="td-date">Nov 01, 2025</td><td class="td-amount">$20</td><td><span class="status-badge paid">Paid</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PLAN -->
+    <div id="tp-plan" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Choose a Plan</div>
+          <div class="section-sub">Select the plan that fits your needs.</div>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-card"><div class="plan-name">Starter</div><div class="plan-price">$0 <span>/month</span></div><div class="plan-feat">50 chats/day · Basic models<br>Community support</div></div>
+          <div class="plan-card active-plan"><div class="plan-name">Pro</div><div class="plan-price">$20 <span>/month</span></div><div class="plan-feat">Unlimited chats · Advanced models<br>Priority support</div></div>
+          <div class="plan-card"><div class="plan-name">Team</div><div class="plan-price">$49 <span>/month</span></div><div class="plan-feat">5 seats · Shared workspace<br>Admin controls</div></div>
+          <div class="plan-card"><div class="plan-name">Enterprise</div><div class="plan-price">Custom</div><div class="plan-feat">Unlimited seats · SLA<br>Dedicated support</div></div>
+        </div>
+        <button class="btn-prim" onclick="rippleBtn(this)">Manage subscription</button>
+      </div>
+    </div>
+
+    <!-- INTEGRATIONS -->
+    <div id="tp-integrations" class="tab-pane hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Connected Apps</div>
+          <div class="section-sub">Manage third-party integrations.</div>
+        </div>
+        <div class="int-row">
+          <div class="int-l"><div class="int-logo">🔵</div><div><div class="int-name">Google Drive</div><div class="int-desc">gsale@gmail.com</div></div></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span class="badge-connected">Connected</span><button class="btn-ghost" style="font-size:12px;">Disconnect</button></div>
+        </div>
+        <div class="int-row">
+          <div class="int-l"><div class="int-logo">🐦</div><div><div class="int-name">Google Calendar</div><div class="int-desc">@gsale</div></div></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span class="badge-connected">Connected</span><button class="btn-ghost" style="font-size:12px;">Disconnect</button></div>
+        </div>
+        <div class="int-row">
+          <div class="int-l"><div class="int-logo">💼</div><div><div class="int-name">Gmail</div><div class="int-desc">Not connected</div></div></div>
+          <div><button class="btn-sec" style="font-size:12px;padding:6px 13px;">Connect</button></div>
+        </div>
+        <div class="int-row">
+          <div class="int-l"><div class="int-logo">📁</div><div><div class="int-name">Github</div><div class="int-desc">Not connected</div></div></div>
+          <div><button class="btn-sec" style="font-size:12px;padding:6px 13px;">Connect</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cc -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- MODAL -->
+<div class="overlay hidden" id="ov" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title" id="m-title">Edit</div><button class="modal-x" onclick="closeM()">✕</button></div>
+    <div id="m-body"></div>
+    <div class="modal-foot"><button class="btn-sec" onclick="closeM()">Cancel</button><button class="btn-prim" onclick="rippleBtn(this);saveM()">Save changes</button></div>
+  </div>
+</div>
+
+<script>
+const TABS = ['general','profile','security','notif','team','billing','plan','integrations'];
+
+function go(el, id) {
+  document.querySelectorAll('.ht').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  TABS.forEach(t => {
+    const pane = document.getElementById('tp-' + t);
+    if (!pane) return;
+    if (t === id) {
+      pane.classList.remove('hidden');
+      // restart animation
+      pane.style.animation = 'none';
+      pane.offsetHeight;
+      pane.style.animation = 'tabFade .32s cubic-bezier(.22,.61,.36,1)';
+    } else {
+      pane.classList.add('hidden');
+    }
+  });
+}
+
+/* Ripple effect on primary buttons */
+function rippleBtn(btn) {
+  const r = document.createElement('span');
+  r.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  r.style.left = (event.clientX - rect.left) + 'px';
+  r.style.top  = (event.clientY - rect.top)  + 'px';
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+}
+
+/* Glow-follow on primary button mousemove */
+document.querySelectorAll('.btn-prim').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    btn.style.setProperty('--my', ((e.clientY - r.top)  / r.height * 100) + '%');
+  });
+});
+
+function loadPhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const el = document.getElementById('big-av');
+    if (el) { el.innerHTML = `<img src="${ev.target.result}" alt="">`; el.style.fontSize = '0'; }
+  };
+  r.readAsDataURL(file);
+}
+
+function delPhoto() {
+  const el = document.getElementById('big-av');
+  if (el) { el.innerHTML = 'A'; el.style.fontSize = ''; }
+  toast('s', 'Profile photo removed.');
+}
+
+function saveProfile() {
+  const v = (document.getElementById('val-name')?.value || '').trim();
+  if (v) {
+    const disp = document.getElementById('profile-name-disp');
+    if (disp) disp.textContent = v;
+  }
+  toast('s', 'Profile updated successfully.');
+}
+
+function closeM() { document.getElementById('ov').classList.add('hidden'); }
+function bgClose(e) { if (e.target.id === 'ov') closeM(); }
+function saveM() { toast('s', 'Changes saved.'); closeM(); }
+
+function toast(type, msg) {
+  const el = document.getElementById('al-' + type);
+  const ms = document.getElementById('al-' + type + '-msg');
+  if (!el) return;
+  ms.textContent = msg;
+  el.classList.remove('hidden');
+  // restart animation
+  el.style.animation = 'none'; el.offsetHeight;
+  el.style.animation = 'alertPop .3s cubic-bezier(.34,1.56,.64,1)';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hidden'), 3500);
+}
+
+/* Stagger section reveals on tab switch using IntersectionObserver */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'none';
+    }
+  });
+}, { threshold: 0.05 });
+document.querySelectorAll('.section').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
